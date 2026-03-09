@@ -1,0 +1,25 @@
+{
+  "profiles": {
+    "mimo:default": {
+      "provider": "mimo",
+      "mode": "api_key",
+      "credentials": {
+        "apiKey": "<MIMO_API_KEY>"
+      }
+    },
+    "qwen:default": {
+      "provider": "qwen",
+      "mode": "api_key",
+      "credentials": {
+        "apiKey": "<QWEN_API_KEY>"
+      }
+    },
+    "kimi-code:default": {
+      "provider": "kimi-code",
+      "mode": "api_key",
+      "credentials": {
+        "apiKey": "<KIMI_API_KEY>"
+      }
+    }
+  }
+}

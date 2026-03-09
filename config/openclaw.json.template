@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.7"
+  },
+  "env": {
+    "HTTPS_PROXY": "http://127.0.0.1:10808",
+    "HTTP_PROXY": "http://127.0.0.1:10808",
+    "NO_PROXY": "localhost,127.0.0.1,open.feishu.cn,.feishu.cn,<YOUR_DOMESTIC_API_DOMAINS>"
+  },
+  "auth": {
+    "profiles": {
+      "mimo:default": {
+        "provider": "mimo",
+        "mode": "api_key"
+      },
+      "qwen:default": {
+        "provider": "qwen",
+        "mode": "api_key"
+      },
+      "kimi-code:default": {
+        "provider": "kimi-code",
+        "mode": "api_key"
+      }
+    },
+    "order": {
+      "mimo": ["mimo:default"],
+      "qwen": ["qwen:default"],
+      "kimi-code": ["kimi-code:default"]
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "mimo": {
+        "baseUrl": "<MIMO_BASE_URL>",
+        "apiKey": "<MIMO_API_KEY>",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "mimo-claw-0301",
+            "name": "MiMo Claw 0301",
+            "reasoning": true,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          }
+        ]
+      },
+      "qwen": {
+        "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "apiKey": "<QWEN_API_KEY>",
+        "api": "openai-completions",
+        "authHeader": true,
+        "models": [
+          {
+            "id": "qwen-max",
+            "name": "Qwen Max",
+            "reasoning": true,
+            "input": ["text", "image"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "qwen3.5-plus",
+            "name": "Qwen 3.5 Plus",
+            "reasoning": true,
+            "input": ["text", "image"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 131072,
+            "maxTokens": 16384
+          }
+        ]
+      },
+      "kimi-code": {
+        "baseUrl": "https://api.kimi.com/coding/v1",
+        "api": "openai-completions",
+        "authHeader": true,
+        "models": [
+          {
+            "id": "kimi-for-coding",
+            "name": "Kimi K2.5",
+            "reasoning": true,
+            "input": ["text", "image"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "mimo/mimo-claw-0301",
+        "fallbacks": ["qwen/qwen-max"]
+      },
+      "models": {
+        "mimo/mimo-claw-0301": { "alias": "MiMo" },
+        "kimi-code/kimi-for-coding": { "alias": "Kimi" },
+        "qwen/qwen-max": { "alias": "Qwen" },
+        "qwen/qwen3.5-plus": { "alias": "Qwen35" }
+      },
+      "workspace": "<HOME>/.openclaw/workspace",
+      "contextTokens": 1048576,
+      "compaction": { "mode": "safeguard" },
+      "maxConcurrent": 4,
+      "subagents": { "maxConcurrent": 8 }
+    },
+    "list": [
+      { "id": "main",    "workspace": "<HOME>/.openclaw/workspace" },
+      { "id": "life",    "workspace": "<HOME>/.openclaw/workspace-life" },
+      { "id": "work",    "workspace": "<HOME>/.openclaw/workspace-work" },
+      { "id": "emotion", "workspace": "<HOME>/.openclaw/workspace-emotion" }
+    ]
+  },
+  "tools": {
+    "profile": "full"
+  },
+  "bindings": [
+    { "agentId": "main",    "match": { "channel": "feishu", "accountId": "main" } },
+    { "agentId": "life",    "match": { "channel": "feishu", "accountId": "life" } },
+    { "agentId": "work",    "match": { "channel": "feishu", "accountId": "work" } },
+    { "agentId": "emotion", "match": { "channel": "feishu", "accountId": "emotion" } }
+  ],
+  "messages": {
+    "queue": {
+      "mode": "collect",
+      "debounceMs": 2000,
+      "cap": 20,
+      "drop": "old"
+    },
+    "inbound": {
+      "debounceMs": 3000,
+      "byChannel": { "feishu": 3000 }
+    },
+    "ackReactionScope": "group-mentions"
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "session": {
+    "dmScope": "per-channel-peer"
+  },
+  "hooks": {
+    "internal": {
+      "enabled": true,
+      "entries": {
+        "session-memory": { "enabled": true }
+      }
+    }
+  },
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "connectionMode": "websocket",
+      "domain": "feishu",
+      "replyToMode": "first",
+      "defaultAccount": "main",
+      "accounts": {
+        "main": {
+          "appId": "<FEISHU_MAIN_APP_ID>",
+          "appSecret": "<FEISHU_MAIN_APP_SECRET>",
+          "name": "总管"
+        },
+        "life": {
+          "appId": "<FEISHU_LIFE_APP_ID>",
+          "appSecret": "<FEISHU_LIFE_APP_SECRET>",
+          "name": "生活助理"
+        },
+        "work": {
+          "appId": "<FEISHU_WORK_APP_ID>",
+          "appSecret": "<FEISHU_WORK_APP_SECRET>",
+          "name": "工作助理"
+        },
+        "emotion": {
+          "appId": "<FEISHU_EMOTION_APP_ID>",
+          "appSecret": "<FEISHU_EMOTION_APP_SECRET>",
+          "name": "情绪价值"
+        },
+        "default": {
+          "appId": "<FEISHU_MAIN_APP_ID>",
+          "appSecret": "<FEISHU_MAIN_APP_SECRET>",
+          "name": "总管",
+          "groupPolicy": "open"
+        }
+      }
+    }
+  },
+  "gateway": {
+    "port": 18789,
+    "mode": "local",
+    "bind": "loopback",
+    "auth": {
+      "mode": "token",
+      "token": "<GATEWAY_AUTH_TOKEN>"
+    },
+    "tailscale": { "mode": "off", "resetOnExit": false },
+    "nodes": {
+      "denyCommands": [
+        "camera.snap", "camera.clip", "screen.record",
+        "contacts.add", "calendar.add", "reminders.add", "sms.send"
+      ]
+    }
+  },
+  "skills": {
+    "install": { "nodeManager": "npm" }
+  },
+  "plugins": {
+    "entries": {
+      "feishu": { "enabled": true }
+    }
+  }
+}
